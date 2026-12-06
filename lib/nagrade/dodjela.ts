@@ -113,7 +113,10 @@ export interface Natjecatelj {
   ime: string;
   godiste: number | null;
   spol: "M" | "F" | null;
-  /** Rejting na dan turnira; bez rejtinga se računa kao 1400. */
+  /**
+   * Rejting na dan turnira. Bez rejtinga (prazno ili 0 u izvozu) za
+   * rejtinške uvjete nagrada računa se kao 0 — vidi BEZ_REJTINGA_KAO.
+   */
   rejting: number | null;
   clan: boolean;
   /** Klub iz izvora, kad ga izvoz nosi. Služi utvrđivanju članstva. */
@@ -164,8 +167,23 @@ export interface Dodjela {
   razlog: "NEMA_KANDIDATA" | "SVI_NAGRADENI" | null;
 }
 
-/** Igrač bez rejtinga računa se kao 1400 — isto kao kod F_R (čl. 24). */
-const BEZ_REJTINGA_KAO = 1400;
+/**
+ * Igrač bez rejtinga za rejtinške uvjete nagrada računa se kao 0.
+ *
+ * Nagrade iz raspisa dijele igrače po rejtingu kakav jest, a igrač bez
+ * rejtinga je ispod svakog rejtinga — pripada najnižem razredu („ELO 0–1399",
+ * „bez rejtinga" kao 0–0) i nikad višem.
+ *
+ * Prije se računao kao 1400, preuzeto iz formule GP bodova (F_R, čl. 24).
+ * Za nagrade je to bilo krivo na oba kraja: razred koji završava ispod 1400
+ * ostajao je prazan, jer FIDE rejting ne ide ispod 1400, a igrač bez rejtinga
+ * upadao je u razred „1400–1599" i mogao ga uzeti igraču koji stvarno ima
+ * rejting iz tog raspona.
+ *
+ * GP bodovanje i nagrade na turnirima u bazi (lib/scoring/prizes) ovo NE
+ * mijenja — tamo 1400 ostaje, jer ga traži pravilnik.
+ */
+const BEZ_REJTINGA_KAO = 0;
 
 function zadovoljavaRejting(n: Natjecatelj, nagrada: NovcanaNagrada): boolean {
   const rejting = n.rejting ?? BEZ_REJTINGA_KAO;

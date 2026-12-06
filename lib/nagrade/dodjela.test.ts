@@ -322,11 +322,61 @@ describe("granice rejtinga", () => {
     expect(d[0]!.ime).toBe("A1900");
   });
 
-  it("igrač bez rejtinga računa se kao 1400", () => {
+  it("igrač bez rejtinga ulazi u razred s gornjom granicom", () => {
     const d = dodijeliNagrade(poredak, [
       nagrada({ id: "u1500", iznos: 100, posebna: true, ratingMax: 1500 }),
     ]);
     expect(d[0]!.ime).toBe("Bez");
+  });
+
+  it("razred ispod 1400 pripada igraču bez rejtinga, nije prazan", () => {
+    // FIDE rejting ne ide ispod 1400, pa je „ELO 0–1399" razred upravo
+    // za igrače bez rejtinga. Dok su se računali kao 1400, ostajao je prazan.
+    const d = dodijeliNagrade(poredak, [
+      nagrada({
+        id: "0-1399",
+        iznos: 100,
+        posebna: true,
+        ratingMin: 0,
+        ratingMax: 1399,
+        rejtingDoUkljucivo: true,
+      }),
+    ]);
+    expect(d[0]!.ime).toBe("Bez");
+    expect(d[0]!.razlog).toBeNull();
+  });
+
+  it("nagrada „bez rejtinga“ kao razred 0–0", () => {
+    const d = dodijeliNagrade(poredak, [
+      nagrada({
+        id: "bez",
+        iznos: 100,
+        posebna: true,
+        ratingMin: 0,
+        ratingMax: 0,
+        rejtingDoUkljucivo: true,
+      }),
+    ]);
+    expect(d[0]!.ime).toBe("Bez");
+  });
+
+  it("igrač bez rejtinga ne ulazi u razred s donjom granicom iznad 0", () => {
+    const sRejtingom1450: Natjecatelj[] = [
+      igrac(1, "Bez", { rejting: null }),
+      igrac(2, "R1450", { rejting: 1450 }),
+    ];
+    const d = dodijeliNagrade(sRejtingom1450, [
+      nagrada({
+        id: "1400-1599",
+        iznos: 100,
+        posebna: true,
+        ratingMin: 1400,
+        ratingMax: 1599,
+        rejtingDoUkljucivo: true,
+      }),
+    ]);
+    // Bolje je plasiran, ali bez rejtinga nije u razredu 1400–1599.
+    expect(d[0]!.ime).toBe("R1450");
   });
 
   it("rejting vrijedi i kad se dob čita iz oznake", () => {

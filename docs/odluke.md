@@ -365,3 +365,17 @@ jačine. Nazivi su na jednom mjestu, u `lib/players/titula.ts`.
 
 Stranica turnira sada prikazuje i broj kola (dosad ga je imala samo
 naslovnica), a na stranici Prijave naziv turnira vodi na stranicu turnira.
+
+## Igrač bez rejtinga u novčanim nagradama računa se kao 0
+
+U alatu za novčane nagrade (`lib/nagrade`) igrač bez rejtinga — prazno ili
+0 u izvozu — za rejtinške uvjete računa se kao **0**, a ne kao 1400.
+
+Pravilo 1400 bilo je preuzeto iz formule GP bodova (F_R, čl. 24) i za
+nagrade iz raspisa davalo je krive rezultate na oba kraja: razred koji
+završava ispod 1400 („ELO 0–1399") ostajao je prazan, jer FIDE rejting ne
+ide ispod 1400, a igrač bez rejtinga upadao je u razred „1400–1599" i mogao
+ga uzeti igraču koji stvarno ima rejting iz tog raspona.
+
+GP bodovanje i nagrade na turnirima u bazi (`lib/scoring/prizes`) ostaju
+na 1400, kako traži pravilnik.
