@@ -17,6 +17,13 @@ import {
   type PravilaJednakosti,
 } from "@/lib/nagrade/dodjela";
 import { opisUvjeta } from "@/lib/nagrade/opis";
+import {
+  kljucDodjele,
+  slozObrazac,
+  zadaniNacin,
+  type NacinIsplate,
+} from "@/lib/nagrade/isplata";
+import { IsplatniObrazac, ispisiObrazac } from "./obrazac";
 import { procitajTablicu } from "@/lib/nagrade/unos";
 import {
   obrisiPredlozak,
@@ -104,6 +111,17 @@ export function NovcaneNagradeAlat() {
   const [godinaSezone, setGodinaSezone] = useState(String(new Date().getFullYear()));
   const [redci, setRedci] = useState<Redak[]>(POCETNI);
   const [pravilo, setPravilo] = useState<PravilaJednakosti>(ZADANO_PRAVILO);
+
+  // Isplatni obrazac. Način isplate po pravilu (EU → B, ostali → C) može se
+  // za pojedini redak promijeniti; promjena se pamti po nagradi i primjerku.
+  const [naslovHr, setNaslovHr] = useState("");
+  const [naslovEn, setNaslovEn] = useState("");
+  const [datumTurnira, setDatumTurnira] = useState("");
+  const [mjestoIsplate, setMjestoIsplate] = useState("Dubrovnik");
+  const [isplatitelj, setIsplatitelj] = useState(
+    "ŠK Dubrovnik\nLiechtensteinov put 10\n20000 Dubrovnik"
+  );
+  const [nacini, setNacini] = useState<Map<string, NacinIsplate>>(new Map());
 
   // Predlošci žive u pregledniku, pa se čitaju tek nakon prvog iscrtavanja —
   // na poslužitelju localStorage ne postoji.
@@ -222,6 +240,19 @@ export function NovcaneNagradeAlat() {
     () => new Map(nagrade.map((n) => [n.id, opisUvjeta(n)])),
     [nagrade]
   );
+
+  const fedPoMjestu = useMemo(
+    () => new Map(natjecatelji.map((n) => [n.mjesto, n.federacija])),
+    [natjecatelji]
+  );
+  const listoviObrasca = useMemo(
+    () => slozObrazac(dodjele, nagrade, natjecatelji, nacini),
+    [dodjele, nagrade, natjecatelji, nacini]
+  );
+
+  function promijeniNacin(kljuc: string, nacin: NacinIsplate) {
+    setNacini((prev) => new Map(prev).set(kljuc, nacin));
+  }
 
   function promijeni(id: string, dio: Partial<Redak>) {
     setRedci((prev) => prev.map((r) => (r.id === id ? { ...r, ...dio } : r)));
@@ -701,7 +732,10 @@ export function NovcaneNagradeAlat() {
                     <th className="pb-1 pr-3 font-medium">Nagrada</th>
                     <th className="pb-1 pr-3 font-medium">Iznos</th>
                     <th className="pb-1 pr-3 font-medium">Dobitnik</th>
-                    <th className="pb-1 font-medium">Mjesto</th>
+                    <th className="pb-1 pr-3 font-medium">Mjesto</th>
+                    <th className="pb-1 font-medium" title="B — bankovni prijenos, C — gotovina">
+                      Isplata
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -743,7 +777,25 @@ export function NovcaneNagradeAlat() {
                           </span>
                         )}
                       </td>
-                      <td className="py-1.5 tabular-nums text-subtle">{d.mjesto ?? "—"}</td>
+                      <td className="py-1.5 pr-3 tabular-nums text-subtle">{d.mjesto ?? "—"}</td>
+                      <td className="py-1.5">
+                        {d.ime && d.mjesto != null ? (
+                          <select
+                            value={
+                              nacini.get(kljucDodjele(d)) ??
+                              zadaniNacin(fedPoMjestu.get(d.mjesto))
+                            }
+                            onChange={(e) =>
+                              promijeniNacin(kljucDodjele(d), e.target.value as NacinIsplate)
+                            }
+                            className="input w-16 px-1 text-center"
+                            aria-label={`Način isplate — ${d.naziv}, ${d.ime}`}
+                          >
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                          </select>
+                        ) : null}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -782,6 +834,86 @@ export function NovcaneNagradeAlat() {
           </>
         )}
       </section>
+
+      {listoviObrasca.length > 0 && (
+        <section className="grid gap-3">
+          <h3 className="font-display font-bold text-navy">4. Isplatni obrazac</h3>
+          <p className="text-xs text-muted">
+            Obrazac za potpis na A4: glavne nagrade na jednom listu, posebne na
+            drugom, svaka u svojoj tablici. Igračima iz EU isplata je B
+            (bankovni prijenos), ostalima C (gotovina) — za pojedinog igrača
+            promijeni u stupcu &bdquo;Isplata&ldquo; iznad. Naziv posebne nagrade
+            ide na obrazac onako kako je upisan, pa ga možeš upisati dvojezično
+            (&bdquo;Najuspješnija igračica / Best female player&ldquo;). Bodovi se
+            čitaju iz stupca Bod. odnosno Pts. u izvozu.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm text-ink">
+              Naziv turnira
+              <input
+                value={naslovHr}
+                onChange={(e) => setNaslovHr(e.target.value)}
+                placeholder='16. MEĐUNARODNI ŠAHOVSKI TURNIR "OPEN DUBROVNIK 2026."'
+                className="input"
+              />
+            </label>
+            <label className="grid gap-1 text-sm text-ink">
+              Naziv na engleskom
+              <input
+                value={naslovEn}
+                onChange={(e) => setNaslovEn(e.target.value)}
+                placeholder='16. INTERNATIONAL CHESS TOURNAMENT "OPEN DUBROVNIK 2026."'
+                className="input"
+              />
+            </label>
+            <label className="grid gap-1 text-sm text-ink">
+              Datum
+              <input
+                value={datumTurnira}
+                onChange={(e) => setDatumTurnira(e.target.value)}
+                placeholder="7.2.2026."
+                className="input w-40"
+              />
+            </label>
+            <label className="grid gap-1 text-sm text-ink">
+              Mjesto isplate
+              <input
+                value={mjestoIsplate}
+                onChange={(e) => setMjestoIsplate(e.target.value)}
+                className="input w-48"
+              />
+            </label>
+            <label className="grid gap-1 text-sm text-ink sm:col-span-2">
+              Isplatitelj
+              <textarea
+                value={isplatitelj}
+                onChange={(e) => setIsplatitelj(e.target.value)}
+                rows={3}
+                className="input w-72"
+              />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <button type="button" onClick={ispisiObrazac} className="btn-primary btn-sm">
+              Ispiši obrazac (A4 / PDF)
+            </button>
+            <span className="text-xs text-muted">
+              Za PDF u prozoru za ispis odaberi &bdquo;Spremi kao PDF&ldquo;, papir
+              A4, bez zaglavlja i podnožja preglednika.
+            </span>
+          </div>
+          <IsplatniObrazac
+            listovi={listoviObrasca}
+            podaci={{
+              naslovHr: naslovHr.trim(),
+              naslovEn: naslovEn.trim(),
+              datum: datumTurnira.trim(),
+              mjesto: mjestoIsplate.trim(),
+              isplatitelj: isplatitelj.trim(),
+            }}
+          />
+        </section>
+      )}
     </div>
   );
 }

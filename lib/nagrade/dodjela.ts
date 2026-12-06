@@ -118,6 +118,11 @@ export interface Natjecatelj {
    * rejtinške uvjete nagrada računa se kao 0 — vidi BEZ_REJTINGA_KAO.
    */
   rejting: number | null;
+  /**
+   * Osvojeni bodovi onako kako ih daje izvoz („7,5", „6"). Služe samo
+   * isplatnom obrascu; na dodjelu ne utječu.
+   */
+  bodovi?: string;
   clan: boolean;
   /** Klub iz izvora, kad ga izvoz nosi. Služi utvrđivanju članstva. */
   klub?: string;

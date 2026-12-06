@@ -21,6 +21,10 @@ describe("ispis iz Swiss-Managera", () => {
     expect(natjecatelji[0]!.ime).toBe("Nikčević, Nebojša");
   });
 
+  it("čita bodove iz stupca Bod.", () => {
+    expect(natjecatelji[0]!.bodovi).toBe("6");
+  });
+
   it("čita rejting iz stupca RtgI", () => {
     expect(natjecatelji[0]!.rejting).toBe(2318);
   });

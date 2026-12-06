@@ -379,3 +379,17 @@ ga uzeti igraču koji stvarno ima rejting iz tog raspona.
 
 GP bodovanje i nagrade na turnirima u bazi (`lib/scoring/prizes`) ostaju
 na 1400, kako traži pravilnik.
+
+## Isplatni obrazac uz novčane nagrade
+
+Alat za novčane nagrade ispisuje isplatni obrazac na A4 (ili PDF iz
+preglednika), u obliku koji Klub već koristi na Open Dubrovniku: glavne
+nagrade na jednom listu, posebne na drugom, svaka u svojoj tablici, sa
+zbrojem ukupno, B i C, izjavom i potpisom isplatitelja.
+
+- **Način isplate:** igračima iz EU (po FIDE oznaci federacije) B —
+  bankovni prijenos, ostalima C — gotovina. Igrač bez zapisane federacije
+  dobiva C. Za pojedinog igrača način se može promijeniti u alatu.
+- Na obrazac idu samo dodijeljene nagrade; posebne objavljenim redom.
+- Bodovi se čitaju iz stupca Bod. / Pts. izvoza i pišu s ½.
+- Ništa se ne sprema; obrazac se slaže iz onoga što je u alatu.

@@ -12,6 +12,10 @@ const ISPIS = readFileSync(new URL("./__fixtures__/swiss-manager-en.txt", import
 describe("engleski ispis iz Swiss-Managera", () => {
   const { natjecatelji, greske } = procitajTablicu(ISPIS, { domaciKlub: "ŠK Dubrovnik" });
 
+  it("čita bodove iz stupca Pts.", () => {
+    expect(natjecatelji[0]!.bodovi).toBe("7,5");
+  });
+
   it("prepoznaje engleska zaglavlja i preskače naslov", () => {
     expect(greske).toEqual([]);
     expect(natjecatelji).toHaveLength(8);

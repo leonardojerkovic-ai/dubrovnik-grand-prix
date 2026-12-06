@@ -129,3 +129,27 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 2px theme("colors.paper");
 }
+
+/**
+ * Isplatni obrazac (app/alati/nagrade/obrazac.tsx).
+ *
+ * Dok je na <html> klasa `ispis-obrasca`, ispisuje se SAMO obrazac, na A4.
+ * Bez te klase — običan ispis stranice — obrazac se ne vidi.
+ */
+@media print {
+  html.ispis-obrasca body > *:not(.isplatni-obrazac) {
+    display: none !important;
+  }
+  html.ispis-obrasca body {
+    background: #fff;
+  }
+  html.ispis-obrasca .isplatni-obrazac {
+    display: block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+}

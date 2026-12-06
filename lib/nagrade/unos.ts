@@ -76,6 +76,12 @@ const ZAGLAVLJA: Record<string, keyof Natjecatelj | "mjesto"> = {
   država: "federacija",
   zemlja: "federacija",
   country: "federacija",
+  bod: "bodovi",
+  "bod.": "bodovi",
+  bodovi: "bodovi",
+  pts: "bodovi",
+  "pts.": "bodovi",
+  points: "bodovi",
   klub: "klub",
   club: "klub",
   "club/city": "klub",
@@ -271,6 +277,7 @@ export function procitajTablicu(
         ? { federacija: polje("federacija").trim().toUpperCase() }
         : {}),
       ...(polje("titula") !== "" ? { titula: polje("titula") } : {}),
+      ...(polje("bodovi") !== "" ? { bodovi: polje("bodovi") } : {}),
     });
   });
 
